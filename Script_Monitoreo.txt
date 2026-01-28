@@ -1,0 +1,32 @@
+#!/bin/bash
+
+ARCHIVO="monitoreo_recursos.txt"
+
+echo -e "Tiempo(s)\tCPU_Libre(%)\tMemoria_Libre(%)\tDisco_Libre(%)" > $ARCHIVO
+
+TIEMPO=0
+
+for i in {1..5}
+do
+    TIEMPO=$((TIEMPO+60))
+
+    # CPU libre promedio considerando todos los núcleos
+    CPU_LIBRE=$(top -bn1 | grep "%Cpu" | awk '{sum+=$8; n++} END {printf "%.2f", sum/n}')
+
+    # Memoria libre en porcentaje
+    MEM_LIBRE=$(free | awk '/Mem:/ {printf "%.2f", ($7/$2)*100}')
+
+    # Disco libre en porcentaje (raíz /)
+    DISCO_LIBRE=$(df / | awk 'NR==2 {printf "%.2f", 100-$5}')
+
+    echo -e "${TIEMPO}\t${CPU_LIBRE}\t\t${MEM_LIBRE}\t\t${DISCO_LIBRE}" >> $ARCHIVO
+
+    sleep 60
+done
+
+# Mensaje de finalización
+echo "=============================================="
+echo " Monitoreo finalizado correctamente"
+echo " Archivo generado: $ARCHIVO"
+echo " Duración total: 5 minutos (5 muestras)"
+echo "=============================================="
